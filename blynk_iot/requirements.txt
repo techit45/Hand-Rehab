@@ -1,0 +1,6 @@
+# Hand Rehab - Blynk IoT Version
+# pip install -r requirements.txt
+
+opencv-python==4.11.0.86
+mediapipe==0.10.18
+pyserial==3.5
