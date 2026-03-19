@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# macOS
+.DS_Store
+
+# Runtime temp files
+dashboard_data.json
+dashboard_frame.jpg
+dashboard_frame.jpg.tmp
+
+# IDE
+.vscode/
+.idea/
+
+# Logs (keep structure, ignore contents)
+logs/*.csv
+logs/*.txt
+
+# Gemini AI
+.gemini/

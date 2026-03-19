@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hand Rehab Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+    <style>
+        /* ===== Material Symbols Config ===== */
+        .material-symbols-rounded {
+            font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .icon-sm { font-size: 18px; }
+        .icon-md { font-size: 22px; }
+        .icon-lg { font-size: 28px; }
+        .icon-xl { font-size: 36px; }
+
+        /* ===== Reset & Base ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e8eeff 50%, #f5f0ff 100%);
+            color: #1a1a2e;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* ===== Header ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 16px 24px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(99, 102, 241, 0.08);
+            border: 1px solid rgba(99, 102, 241, 0.1);
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        .header h1 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header h1 small {
+            font-size: 0.65rem;
+            font-weight: 500;
+            -webkit-text-fill-color: #94a3b8;
+            display: block;
+            letter-spacing: 0.5px;
+        }
+        .status-badge {
+            padding: 6px 16px;
+            border-radius: 24px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-online {
+            background: #ecfdf5;
+            color: #059669;
+            border: 1px solid #a7f3d0;
+        }
+        .status-offline {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        /* ===== Grid ===== */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        /* ===== Card ===== */
+        .card {
+            background: white;
+            border: 1px solid rgba(99, 102, 241, 0.08);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 1px 8px rgba(99, 102, 241, 0.06);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.12);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .card-icon {
+            width: 32px; height: 32px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+        .card-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+        }
+
+        /* ===== Card Accent Colors ===== */
+        .accent-indigo { background: linear-gradient(135deg, #6366f1, #818cf8); }
+        .accent-emerald { background: linear-gradient(135deg, #059669, #34d399); }
+        .accent-amber { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+        .accent-rose { background: linear-gradient(135deg, #f43f5e, #fb7185); }
+        .accent-sky { background: linear-gradient(135deg, #0ea5e9, #38bdf8); }
+        .accent-violet { background: linear-gradient(135deg, #8b5cf6, #a78bfa); }
+
+        /* ===== State Display ===== */
+        .state-display {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: #1e293b;
+        }
+        .mode-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-right: 4px;
+        }
+        .mode-training { background: #ecfdf5; color: #059669; }
+        .mode-game { background: #eff6ff; color: #3b82f6; }
+        .mode-glove { background: #fffbeb; color: #d97706; }
+        .mode-bare { background: #faf5ff; color: #7c3aed; }
+        .phase-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            padding: 8px 12px;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        /* ===== FSR Bars ===== */
+        .fsr-container {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            height: 120px;
+            margin-top: 8px;
+        }
+        .fsr-bar-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+        }
+        .fsr-bar-track {
+            width: 100%;
+            height: 100%;
+            background: #f1f5f9;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        .fsr-bar {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            border-radius: 8px;
+            transition: height 0.2s;
+            min-height: 2px;
+        }
+        .fsr-label {
+            font-size: 0.65rem;
+            font-weight: 500;
+            color: #94a3b8;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+        .fsr-value {
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #6366f1;
+        }
+
+        /* ===== Progress ===== */
+        .progress-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 8px 0;
+        }
+        .progress-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #64748b;
+            min-width: 30px;
+        }
+        .progress-bar {
+            flex: 1;
+            height: 10px;
+            background: #f1f5f9;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.3s;
+        }
+        .progress-text {
+            font-size: 0.85rem;
+            font-weight: 700;
+            min-width: 40px;
+            text-align: right;
+            color: #334155;
+        }
+        .info-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+        .info-row strong {
+            color: #6366f1;
+            font-weight: 700;
+        }
+
+        /* ===== Stats Grid ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .stat-box {
+            text-align: center;
+            padding: 14px 10px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #f1f5f9;
+        }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #6366f1;
+        }
+        .stat-label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: #94a3b8;
+            margin-top: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .pump-status {
+            margin-top: 10px;
+            padding: 8px 12px;
+            background: #f8fafc;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #64748b;
+        }
+
+        /* ===== Camera ===== */
+        .camera-card { grid-column: 1 / -1; }
+        .camera-feed {
+            width: 100%;
+            border-radius: 12px;
+            max-height: 380px;
+            object-fit: contain;
+            background: #0f172a;
+        }
+
+        /* ===== Chart ===== */
+        .chart-card { grid-column: 1 / -1; }
+        .chart-container { height: 200px; margin-top: 8px; }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; }
+            body { padding: 12px; }
+            .header h1 { font-size: 1.1rem; }
+            .stats-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+    <div class="header-left">
+        <div class="header-icon">
+            <span class="material-symbols-rounded">back_hand</span>
+        </div>
+        <h1>Hand Rehab Dashboard<small>Real-time Monitoring System</small></h1>
+    </div>
+    <span id="statusBadge" class="status-badge status-offline">
+        <span class="material-symbols-rounded icon-sm">cloud_off</span> Waiting...
+    </span>
+</div>
+
+<!-- Cards Row 1 -->
+<div class="grid">
+
+    <!-- Card: สถานะ -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-icon accent-indigo"><span class="material-symbols-rounded icon-sm">monitor_heart</span></div>
+            <div class="card-title">สถานะปัจจุบัน</div>
+        </div>
+        <div id="stateDisplay" class="state-display">เลือกโหมด</div>
+        <div id="modeBadges">
+            <span class="mode-badge mode-training"><span class="material-symbols-rounded icon-sm">fitness_center</span> TRAINING</span>
+            <span class="mode-badge mode-glove"><span class="material-symbols-rounded icon-sm">gloves</span> GLOVE</span>
+        </div>
+        <div class="phase-row">
+            <span class="material-symbols-rounded icon-sm" style="color:#6366f1;">swap_vert</span>
+            <span style="font-size: 0.8rem; color: #64748b;">ท่า:</span>
+            <span id="phaseText" style="font-weight: 700; color: #059669;">OPEN</span>
+        </div>
+    </div>
+
+    <!-- Card: FSR 5 นิ้ว -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-icon accent-violet"><span class="material-symbols-rounded icon-sm">sensors</span></div>
+            <div class="card-title">แรงกด FSR (5 นิ้ว)</div>
+        </div>
+        <div class="fsr-container">
+            <div class="fsr-bar-wrapper">
+                <div class="fsr-value" id="fsr0">0</div>
+                <div class="fsr-bar-track"><div class="fsr-bar" id="fsrBar0" style="height:0; background: linear-gradient(to top, #f43f5e, #fb7185);"></div></div>
+                <div class="fsr-label">โป้ง</div>
+            </div>
+            <div class="fsr-bar-wrapper">
+                <div class="fsr-value" id="fsr1">0</div>
+                <div class="fsr-bar-track"><div class="fsr-bar" id="fsrBar1" style="height:0; background: linear-gradient(to top, #f59e0b, #fbbf24);"></div></div>
+                <div class="fsr-label">ชี้</div>
+            </div>
+            <div class="fsr-bar-wrapper">
+                <div class="fsr-value" id="fsr2">0</div>
+                <div class="fsr-bar-track"><div class="fsr-bar" id="fsrBar2" style="height:0; background: linear-gradient(to top, #059669, #34d399);"></div></div>
+                <div class="fsr-label">กลาง</div>
+            </div>
+            <div class="fsr-bar-wrapper">
+                <div class="fsr-value" id="fsr3">0</div>
+                <div class="fsr-bar-track"><div class="fsr-bar" id="fsrBar3" style="height:0; background: linear-gradient(to top, #0ea5e9, #38bdf8);"></div></div>
+                <div class="fsr-label">นาง</div>
+            </div>
+            <div class="fsr-bar-wrapper">
+                <div class="fsr-value" id="fsr4">0</div>
+                <div class="fsr-bar-track"><div class="fsr-bar" id="fsrBar4" style="height:0; background: linear-gradient(to top, #8b5cf6, #a78bfa);"></div></div>
+                <div class="fsr-label">ก้อย</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card: Training Progress -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-icon accent-emerald"><span class="material-symbols-rounded icon-sm">fitness_center</span></div>
+            <div class="card-title">Training Progress</div>
+        </div>
+        <div class="progress-row">
+            <span class="progress-label">Set</span>
+            <div class="progress-bar">
+                <div id="setProgress" class="progress-fill" style="width: 33%; background: linear-gradient(90deg, #059669, #34d399);"></div>
+            </div>
+            <span id="setText" class="progress-text" style="color: #059669;">1/3</span>
+        </div>
+        <div class="progress-row">
+            <span class="progress-label">Rep</span>
+            <div class="progress-bar">
+                <div id="repProgress" class="progress-fill" style="width: 0%; background: linear-gradient(90deg, #f59e0b, #fbbf24);"></div>
+            </div>
+            <span id="repText" class="progress-text" style="color: #d97706;">0/10</span>
+        </div>
+        <div class="info-row">
+            <span class="material-symbols-rounded icon-sm">check_circle</span>
+            ทำสำเร็จ: <strong id="totalReps">0</strong> ครั้ง
+            <span style="margin: 0 4px; color:#e2e8f0;">|</span>
+            <span class="material-symbols-rounded icon-sm">timer</span>
+            Hold: <strong id="holdTime">5</strong>s
+        </div>
+    </div>
+
+    <!-- Card: Game Stats -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-icon accent-sky"><span class="material-symbols-rounded icon-sm">sports_esports</span></div>
+            <div class="card-title">Game Stats</div>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-value" id="gameScore">0</div>
+                <div class="stat-label">คะแนน</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="gameCombo" style="color:#f59e0b;">0</div>
+                <div class="stat-label">คอมโบ</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="maxCombo" style="color:#f43f5e;">0</div>
+                <div class="stat-label">สูงสุด</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="totalCatches" style="color:#059669;">0</div>
+                <div class="stat-label">จับได้</div>
+            </div>
+        </div>
+        <div class="pump-status">
+            <span class="material-symbols-rounded icon-sm">air</span>
+            Pump Assist: <span id="pumpAssist" style="font-weight: 700; color: #059669;">ON</span>
+        </div>
+    </div>
+</div>
+
+<!-- Camera: Live Feed -->
+<div class="grid">
+    <div class="card camera-card">
+        <div class="card-header">
+            <div class="card-icon accent-rose"><span class="material-symbols-rounded icon-sm">videocam</span></div>
+            <div class="card-title">กล้อง (Live)</div>
+        </div>
+        <img id="cameraFeed" src="/video_feed" class="camera-feed">
+    </div>
+</div>
+
+<!-- Chart: FSR History -->
+<div class="grid">
+    <div class="card chart-card">
+        <div class="card-header">
+            <div class="card-icon accent-amber"><span class="material-symbols-rounded icon-sm">show_chart</span></div>
+            <div class="card-title">FSR History (Real-time)</div>
+        </div>
+        <div class="chart-container">
+            <canvas id="fsrChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// กราฟ FSR (Chart.js)
+// ============================================================
+const ctx = document.getElementById('fsrChart').getContext('2d');
+const fsrChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: [],
+        datasets: [
+            { label: 'โป้ง', data: [], borderColor: '#f43f5e', borderWidth: 2, pointRadius: 0, tension: 0.3, fill: false },
+            { label: 'ชี้', data: [], borderColor: '#f59e0b', borderWidth: 2, pointRadius: 0, tension: 0.3, fill: false },
+            { label: 'กลาง', data: [], borderColor: '#059669', borderWidth: 2, pointRadius: 0, tension: 0.3, fill: false },
+            { label: 'นาง', data: [], borderColor: '#0ea5e9', borderWidth: 2, pointRadius: 0, tension: 0.3, fill: false },
+            { label: 'ก้อย', data: [], borderColor: '#8b5cf6', borderWidth: 2, pointRadius: 0, tension: 0.3, fill: false },
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 0 },
+        scales: {
+            y: {
+                min: 0, max: 1023,
+                grid: { color: '#f1f5f9' },
+                ticks: { color: '#94a3b8', font: { size: 10 } }
+            },
+            x: {
+                display: false,
+                grid: { display: false }
+            }
+        },
+        plugins: {
+            legend: {
+                labels: { color: '#64748b', font: { size: 11, weight: '600' }, usePointStyle: true, pointStyle: 'circle' }
+            }
+        }
+    }
+});
+
+// ============================================================
+// ดึงข้อมูลจาก API ทุก 200ms
+// ============================================================
+function updateDashboard() {
+    fetch('/api/data')
+        .then(r => r.json())
+        .then(data => {
+            // --- สถานะ Online/Offline ---
+            const badge = document.getElementById('statusBadge');
+            if (data.online) {
+                badge.className = 'status-badge status-online';
+                badge.innerHTML = '<span class="material-symbols-rounded icon-sm">cloud_done</span> Online';
+            } else {
+                badge.className = 'status-badge status-offline';
+                badge.innerHTML = '<span class="material-symbols-rounded icon-sm">cloud_off</span> Offline';
+            }
+
+            // --- สถานะปัจจุบัน ---
+            const stateEl = document.getElementById('stateDisplay');
+            const stateNames = {
+                'MODE_SELECT': 'เลือกโหมด',
+                'HAND_SELECT': 'เลือกมือ',
+                'TRAINING_SETTINGS': 'ตั้งค่า',
+                'CAL_OPEN': 'Calibrate (แบ)',
+                'CAL_FIST': 'Calibrate (กำ)',
+                'WAITING': 'รอทำท่า',
+                'HOLDING': 'ค้างท่า!',
+                'RELEASING': 'ปล่อยลม',
+                'RESTING': 'พักเซต',
+                'COMPLETE': 'สำเร็จ!',
+                'GAME_PLAYING': 'กำลังเล่น!',
+                'GAME_OVER': 'จบเกม',
+            };
+            stateEl.textContent = stateNames[data.state] || data.state;
+
+            const stateColors = {
+                'HOLDING': '#059669', 'WAITING': '#d97706', 'RESTING': '#0ea5e9',
+                'COMPLETE': '#059669', 'GAME_PLAYING': '#3b82f6', 'GAME_OVER': '#f59e0b',
+                'RELEASING': '#0ea5e9',
+            };
+            stateEl.style.color = stateColors[data.state] || '#1e293b';
+
+            // --- โหมด Badges ---
+            let badges = '';
+            if (data.game_mode === 'TRAINING') badges += '<span class="mode-badge mode-training"><span class="material-symbols-rounded icon-sm">fitness_center</span> TRAINING</span>';
+            if (data.game_mode === 'GAME') badges += '<span class="mode-badge mode-game"><span class="material-symbols-rounded icon-sm">sports_esports</span> GAME</span>';
+            if (data.use_glove) badges += '<span class="mode-badge mode-glove"><span class="material-symbols-rounded icon-sm">gloves</span> GLOVE</span>';
+            else badges += '<span class="mode-badge mode-bare"><span class="material-symbols-rounded icon-sm">do_not_touch</span> BARE HAND</span>';
+            document.getElementById('modeBadges').innerHTML = badges;
+
+            // --- Phase ---
+            const phaseEl = document.getElementById('phaseText');
+            if (data.current_phase === 'OPEN') {
+                phaseEl.textContent = 'OPEN';
+                phaseEl.style.color = '#059669';
+            } else {
+                phaseEl.textContent = 'CLOSE';
+                phaseEl.style.color = '#f59e0b';
+            }
+
+            // --- FSR bars ---
+            const fsr = data.fsr_all || [0,0,0,0,0];
+            for (let i = 0; i < 5; i++) {
+                document.getElementById('fsr' + i).textContent = fsr[i];
+                const pct = Math.min(100, (fsr[i] / 1023) * 100);
+                document.getElementById('fsrBar' + i).style.height = pct + '%';
+            }
+
+            // --- Training Progress ---
+            const setPct = (data.current_set / data.total_sets) * 100;
+            document.getElementById('setProgress').style.width = setPct + '%';
+            document.getElementById('setText').textContent = data.current_set + '/' + data.total_sets;
+
+            const repPct = (data.current_rep / data.reps_per_set) * 100;
+            document.getElementById('repProgress').style.width = repPct + '%';
+            document.getElementById('repText').textContent = data.current_rep + '/' + data.reps_per_set;
+
+            document.getElementById('totalReps').textContent = data.total_reps_done;
+            document.getElementById('holdTime').textContent = data.hold_time;
+
+            // --- Game Stats ---
+            document.getElementById('gameScore').textContent = data.game_score;
+            document.getElementById('gameCombo').textContent = data.game_combo;
+            document.getElementById('maxCombo').textContent = data.game_max_combo;
+            document.getElementById('totalCatches').textContent = data.total_catches;
+
+            const pumpEl = document.getElementById('pumpAssist');
+            if (data.pump_assist) {
+                pumpEl.textContent = 'ON';
+                pumpEl.style.color = '#059669';
+            } else {
+                pumpEl.textContent = 'OFF';
+                pumpEl.style.color = '#dc2626';
+            }
+
+            // --- กราฟ FSR ---
+            const history = data.fsr_history || [];
+            if (history.length > 0) {
+                fsrChart.data.labels = history.map((_, i) => i);
+                for (let f = 0; f < 5; f++) {
+                    fsrChart.data.datasets[f].data = history.map(h => h.fsr[f]);
+                }
+                fsrChart.update();
+            }
+        })
+        .catch(() => {
+            const badge = document.getElementById('statusBadge');
+            badge.className = 'status-badge status-offline';
+            badge.innerHTML = '<span class="material-symbols-rounded icon-sm">cloud_off</span> ไม่สามารถเชื่อมต่อ';
+        });
+}
+
+// อัปเดตทุก 200ms
+setInterval(updateDashboard, 200);
+updateDashboard();
+</script>
+</body>
+</html>

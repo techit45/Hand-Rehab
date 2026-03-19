@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>สอนระบบควบคุมปั๊มลมด้วยท่ามือ</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Segoe UI", sans-serif;
+        background: #0a0a1a;
+        color: #e0e0e0;
+        overflow: hidden;
+        height: 100vh;
+      }
+      .slide {
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        padding: 60px 80px;
+        height: 100vh;
+        animation: fadeIn 0.4s;
+      }
+      .slide.active {
+        display: flex;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      h1 {
+        font-size: 2.8em;
+        color: #60a5fa;
+        margin-bottom: 20px;
+        text-shadow: 0 0 30px rgba(96, 165, 250, 0.3);
+      }
+      h2 {
+        font-size: 2em;
+        color: #818cf8;
+        margin-bottom: 16px;
+      }
+      h3 {
+        font-size: 1.4em;
+        color: #c084fc;
+        margin: 12px 0 8px;
+      }
+      p,
+      .desc {
+        font-size: 1.15em;
+        line-height: 1.7;
+        margin: 8px 0;
+        color: #cbd5e1;
+      }
+      pre {
+        background: #1e1e2e;
+        border-radius: 12px;
+        padding: 20px;
+        margin: 12px 0;
+        overflow-x: auto;
+        border-left: 4px solid #818cf8;
+        font-size: 0.95em;
+        line-height: 1.6;
+      }
+      code {
+        font-family: "Fira Code", "Courier New", monospace;
+        color: #a5f3fc;
+      }
+      .comment {
+        color: #6b7280;
+      }
+      .keyword {
+        color: #c084fc;
+      }
+      .string {
+        color: #86efac;
+      }
+      .number {
+        color: #fbbf24;
+      }
+      .highlight {
+        background: #312e81;
+        border-radius: 6px;
+        padding: 2px 8px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin: 16px 0;
+      }
+      .box {
+        background: #1e1e2e;
+        border-radius: 12px;
+        padding: 20px;
+        border: 1px solid #334155;
+      }
+      .box.green {
+        border-color: #22c55e;
+        background: #052e16;
+      }
+      .box.red {
+        border-color: #ef4444;
+        background: #2a0a0a;
+      }
+      .box.blue {
+        border-color: #3b82f6;
+        background: #0c1a3a;
+      }
+      .box.purple {
+        border-color: #a855f7;
+        background: #1a0a2e;
+      }
+      .box.orange {
+        border-color: #f97316;
+        background: #2a1508;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 12px 0;
+        font-size: 1em;
+      }
+      th {
+        background: #1e293b;
+        padding: 10px;
+        text-align: left;
+        color: #60a5fa;
+      }
+      td {
+        padding: 10px;
+        border-bottom: 1px solid #1e293b;
+      }
+      .diagram {
+        background: #111827;
+        border-radius: 12px;
+        padding: 20px;
+        font-family: "Courier New", monospace;
+        white-space: pre;
+        line-height: 1.5;
+        font-size: 0.95em;
+        margin: 10px 0;
+        color: #a5f3fc;
+      }
+      .nav {
+        position: fixed;
+        bottom: 20px;
+        right: 30px;
+        display: flex;
+        gap: 10px;
+        z-index: 99;
+      }
+      .nav button {
+        padding: 10px 24px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1em;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .nav button:hover {
+        transform: scale(1.05);
+      }
+      #prev {
+        background: #334155;
+        color: #e0e0e0;
+      }
+      #next {
+        background: #3b82f6;
+        color: #fff;
+      }
+      .counter {
+        position: fixed;
+        bottom: 25px;
+        left: 30px;
+        color: #4b5563;
+        font-size: 0.9em;
+      }
+      .badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.85em;
+        margin: 2px;
+      }
+      .badge.g {
+        background: #065f46;
+        color: #6ee7b7;
+      }
+      .badge.r {
+        background: #7f1d1d;
+        color: #fca5a5;
+      }
+      .badge.b {
+        background: #1e3a5f;
+        color: #93c5fd;
+      }
+      .badge.y {
+        background: #713f12;
+        color: #fde68a;
+      }
+      .line-num {
+        color: #4b5563;
+        user-select: none;
+        margin-right: 10px;
+      }
+      ul {
+        margin: 8px 0 8px 24px;
+        line-height: 2;
+      }
+      .arrow {
+        color: #fbbf24;
+        font-size: 1.2em;
+      }
+      .section-label {
+        font-size: 0.8em;
+        color: #6b7280;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Slide 1 -->
+    <div class="slide active">
+      <p class="section-label">Introduction</p>
+      <h1>🖐️ ระบบควบคุมปั๊มลมด้วยท่ามือ</h1>
+      <h2>Hand-Controlled Air Pump System</h2>
+      <p>
+        เอกสารสอนนี้จะอธิบายโค้ด <code>air_pump.py</code> ทุกบรรทัด
+        ตั้งแต่พื้นฐานไปจนจบ
+      </p>
+      <div class="grid">
+        <div class="box green">
+          <h3>✋ แบมือ</h3>
+          <p>→ ลมเข้า (ถุงลมพอง)</p>
+        </div>
+        <div class="box orange">
+          <h3>✊ กำมือ</h3>
+          <p>→ ลมออก (ถุงลมแฟบ)</p>
+        </div>
+      </div>
+      <div class="diagram">
+        กล้อง Webcam → MediaPipe (AI) → ตรวจจับท่ามือ → Serial → Arduino →
+        ปั๊มลม + วาล์ว
+      </div>
+    </div>
+
+    <!-- Slide 2 -->
+    <div class="slide">
+      <p class="section-label">บทที่ 1 — Import</p>
+      <h1>📦 Import Libraries (บรรทัด 1-4)</h1>
+      <pre><code><span class="line-num"> 1</span> <span class="keyword">import</span> cv2
+<span class="line-num"> 2</span> <span class="keyword">import</span> mediapipe <span class="keyword">as</span> mp
+<span class="line-num"> 3</span> <span class="keyword">import</span> serial
+<span class="line-num"> 4</span> <span class="keyword">import</span> time</code></pre>
+      <table>
+        <tr>
+          <th>Library</th>
+          <th>ทำหน้าที่</th>
+          <th>เปรียบเทียบ</th>
+        </tr>
+        <tr>
+          <td><code>cv2</code> (OpenCV)</td>
+          <td>อ่านกล้อง + วาดภาพบนจอ</td>
+          <td>เหมือนตาของระบบ 👁️</td>
+        </tr>
+        <tr>
+          <td><code>mediapipe</code></td>
+          <td>AI ตรวจจับมือ 21 จุด</td>
+          <td>เหมือนสมองที่วิเคราะห์ภาพ 🧠</td>
+        </tr>
+        <tr>
+          <td><code>serial</code></td>
+          <td>สื่อสารกับ Arduino ผ่าน USB</td>
+          <td>เหมือนโทรศัพท์คุยกัน 📞</td>
+        </tr>
+        <tr>
+          <td><code>time</code></td>
+          <td>นับเวลา countdown</td>
+          <td>เหมือนนาฬิกาจับเวลา ⏱️</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Slide 3 -->
+    <div class="slide">
+      <p class="section-label">บทที่ 2 — ตั้งค่า</p>
+      <h1>⚙️ ตั้งค่าเริ่มต้น (บรรทัด 8-11)</h1>
+      <pre><code><span class="line-num"> 8</span> SERIAL_PORT = <span class="string">"/dev/cu.usbmodem14101"</span>  <span class="comment"># แก้ให้ตรง</span>
+<span class="line-num"> 9</span> BAUD_RATE = <span class="number">9600</span>
+<span class="line-num">10</span> HOLD_TIME = <span class="number">5</span>       <span class="comment"># ค้างท่า 5 วินาที</span>
+<span class="line-num">11</span> TOTAL_ROUNDS = <span class="number">5</span>    <span class="comment"># ทำ 5 รอบ</span></code></pre>
+      <div class="grid">
+        <div class="box blue">
+          <h3>SERIAL_PORT</h3>
+          <p>"ที่อยู่" ของ Arduino คล้ายเบอร์โทร ต้องกดให้ถูกเครื่อง</p>
+          <p>
+            🔍 หาได้จาก: <code>ls /dev/cu.*</code> (Mac) หรือ Arduino IDE →
+            Tools → Port
+          </p>
+        </div>
+        <div class="box blue">
+          <h3>BAUD_RATE</h3>
+          <p>ความเร็วในการคุย ทั้ง 2 ฝั่งต้องตั้งเท่ากัน (9600)</p>
+          <p>
+            เปรียบเทียบ: เหมือนต้องพูดภาษาเดียวกัน ถ้าคนละภาษาจะไม่เข้าใจกัน
+          </p>
+        </div>
+      </div>
+      <p>
+        💡 <code>HOLD_TIME</code> และ
+        <code>TOTAL_ROUNDS</code> ใช้ตัวพิมพ์ใหญ่ทั้งหมด = เป็น
+        <b>ค่าคงที่ (constant)</b> ตั้งไว้ตอนต้น
+        แก้ตรงนี้ที่เดียวมีผลทั้งโปรแกรม
+      </p>
+    </div>
+
+    <!-- Slide 4 -->
+    <div class="slide">
+      <p class="section-label">บทที่ 2 — เชื่อมต่อ Serial</p>
+      <h1>🔌 เชื่อมต่อ Arduino (บรรทัด 13-19)</h1>
+      <pre><code><span class="line-num">13</span> <span class="keyword">try</span>:
+<span class="line-num">14</span>     ser = serial.Serial(SERIAL_PORT, BAUD_RATE, timeout=<span class="number">1</span>)
+<span class="line-num">15</span>     time.sleep(<span class="number">2</span>)
+<span class="line-num">16</span>     <span class="keyword">print</span>(<span class="string">f"Serial OK: {SERIAL_PORT}"</span>)
+<span class="line-num">17</span> <span class="keyword">except</span>:
+<span class="line-num">18</span>     ser = <span class="keyword">None</span>
+<span class="line-num">19</span>     <span class="keyword">print</span>(<span class="string">"Serial not connected (Demo Mode)"</span>)</code></pre>
+      <div class="box purple">
+        <h3>ทำไมต้อง try/except?</h3>
+        <p>
+          เพราะถ้า Arduino ไม่ได้เสียบอยู่ บรรทัด 14 จะ <b>error</b><br />
+          <code>try</code> = "ลองทำดู" / <code>except</code> = "ถ้าพัง
+          ทำอันนี้แทน"<br />
+          → ถ้าเชื่อมต่อไม่ได้ โปรแกรม<b>ไม่ crash</b> แค่ทำงานแบบ Demo
+        </p>
+      </div>
+      <div class="box red">
+        <h3>⚠️ ทำไมต้อง time.sleep(2)?</h3>
+        <p>
+          เมื่อเปิด Serial → Arduino จะ <b>รีสตาร์ทตัวเอง</b> (ไฟกระพริบ)<br />
+          ถ้าส่งข้อมูลทันที Arduino ยังไม่พร้อม → ข้อมูลหาย!<br />
+          ต้องรอ 2 วินาทีให้ Arduino boot เสร็จก่อน
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 5 -->
+    <div class="slide">
+      <p class="section-label">บทที่ 3 — MediaPipe Setup</p>
+      <h1>🤖 ตั้งค่า MediaPipe (บรรทัด 23-24)</h1>
+      <pre><code><span class="line-num">23</span> mp_hands = mp.solutions.hands
+<span class="line-num">24</span> mp_draw = mp.solutions.drawing_utils</code></pre>
+      <div class="grid">
+        <div class="box green">
+          <h3>mp_hands</h3>
+          <p><b>AI ตรวจจับมือ</b> — รับภาพเข้า → ให้ตำแหน่ง 21 จุดบนมือออกมา</p>
+        </div>
+        <div class="box green">
+          <h3>mp_draw</h3>
+          <p>
+            <b>เครื่องมือวาดภาพ</b> — วาดจุดและเส้นเชื่อมนิ้วลงบนภาพ (สำเร็จรูป)
+          </p>
+        </div>
+      </div>
+      <h2>จุด 21 จุดบนมือ</h2>
+      <div class="diagram">
+        8 12 16 20 ← ปลายนิ้ว (TIP) | | | | 4 7 11 15 19 ← ข้อที่ 1 (DIP) | | |
+        | | 3 6 10 14 18 ← ข้อที่ 2 (PIP) | | | | | 2 5 9 13 17 ← โคนนิ้ว (MCP)
+        \ / | | / 1 | | / \ | |/ --- 0 --- ← ข้อมือ (WRIST)
+      </div>
+    </div>
+
+    <!-- Slide 6 -->
+    <div class="slide">
+      <p class="section-label">บทที่ 3 — ตรวจจับท่ามือ</p>
+      <h1>✋ ฟังก์ชัน is_hand_open() (บรรทัด 28-36)</h1>
+      <pre><code><span class="line-num">28</span> <span class="keyword">def</span> is_hand_open(hand):
+<span class="line-num">29</span>     <span class="string">"""ตรวจว่ามือแบ (True) หรือกำ (False)"""</span>
+<span class="line-num">30</span>     fingers_up = <span class="number">0</span>
+<span class="line-num">31</span>     <span class="keyword">if</span> hand.landmark[<span class="number">4</span>].x < hand.landmark[<span class="number">3</span>].x:
+<span class="line-num">32</span>         fingers_up += <span class="number">1</span>
+<span class="line-num">33</span>     <span class="keyword">for</span> tip, pip <span class="keyword">in</span> [(<span class="number">8</span>,<span class="number">6</span>), (<span class="number">12</span>,<span class="number">10</span>), (<span class="number">16</span>,<span class="number">14</span>), (<span class="number">20</span>,<span class="number">18</span>)]:
+<span class="line-num">34</span>         <span class="keyword">if</span> hand.landmark[tip].y < hand.landmark[pip].y:
+<span class="line-num">35</span>             fingers_up += <span class="number">1</span>
+<span class="line-num">36</span>     <span class="keyword">return</span> fingers_up >= <span class="number">3</span></code></pre>
+      <div class="grid">
+        <div class="box green">
+          <h3>บรรทัด 31: นิ้วโป้ง (เช็คแกน X)</h3>
+          <p>นิ้วโป้งเหยียดออก<b>ข้าง</b> ∴ เช็ค X</p>
+          <div class="diagram">เหยียด: tip(4) ←── pip(3) tip.x < pip.x ✅</div>
+        </div>
+        <div class="box blue">
+          <h3>บรรทัด 33-35: นิ้วชี้-ก้อย (เช็คแกน Y)</h3>
+          <p>นิ้วเหยียด<b>ขึ้น</b> ∴ เช็ค Y (y น้อย = สูงกว่า)</p>
+          <div class="diagram">
+            เหยียด: tip ↑ (y=0.2) งอ: pip (y=0.4) pip (y=0.5) tip (y=0.6) tip.y
+            < pip.y ✅ tip.y > pip.y ❌
+          </div>
+        </div>
+      </div>
+      <p>
+        💡 บรรทัด 36: ใช้ <code>>= 3</code> ไม่ใช่
+        <code>== 5</code> เพราะใส่ถุงมืออาจเห็นไม่ครบทุกนิ้ว
+      </p>
+    </div>
+
+    <!-- Slide 7 -->
+    <div class="slide">
+      <p class="section-label">บทที่ 3 — อ่าน FSR + ส่งคำสั่ง</p>
+      <h1>📡 ฟังก์ชัน read_fsr() + send_command() (บรรทัด 38-53)</h1>
+      <pre><code><span class="line-num">38</span> <span class="keyword">def</span> read_fsr():
+<span class="line-num">39</span>     <span class="string">"""อ่านค่า FSR จาก Arduino (ค่าเฉลี่ย 5 นิ้ว)"""</span>
+<span class="line-num">40</span>     <span class="keyword">if</span> ser <span class="keyword">and</span> ser.in_waiting > <span class="number">0</span>:  <span class="comment"># มีข้อมูลรอรับ?</span>
+<span class="line-num">41</span>         <span class="keyword">try</span>:
+<span class="line-num">42</span>             line = ser.readline().decode().strip()
+<span class="line-num">43</span>             parts = [<span class="keyword">int</span>(x) <span class="keyword">for</span> x <span class="keyword">in</span> line.split(<span class="string">","</span>)]
+<span class="line-num">44</span>             <span class="keyword">if</span> <span class="keyword">len</span>(parts) == <span class="number">5</span>:
+<span class="line-num">45</span>                 <span class="keyword">return</span> <span class="keyword">sum</span>(parts) // <span class="number">5</span>
+<span class="line-num">48</span>     <span class="keyword">return</span> <span class="number">0</span></code></pre>
+      <table>
+        <tr>
+          <th>บรรทัด</th>
+          <th>ทำอะไร</th>
+          <th>ตัวอย่าง</th>
+        </tr>
+        <tr>
+          <td>42</td>
+          <td>อ่าน 1 บรรทัดจาก Arduino → แปลงเป็น string</td>
+          <td><code>"512,300,0,0,0"</code></td>
+        </tr>
+        <tr>
+          <td>43</td>
+          <td>แยกด้วย comma → แปลงเป็นเลข</td>
+          <td><code>[512, 300, 0, 0, 0]</code></td>
+        </tr>
+        <tr>
+          <td>45</td>
+          <td>คำนวณค่าเฉลี่ย 5 นิ้ว</td>
+          <td><code>(512+300+0+0+0) / 5 = 162</code></td>
+        </tr>
+      </table>
+      <pre><code><span class="line-num">50</span> <span class="keyword">def</span> send_command(cmd):
+<span class="line-num">52</span>     <span class="keyword">if</span> ser:
+<span class="line-num">53</span>         ser.write(<span class="keyword">f</span><span class="string">"{cmd}\n"</span>.encode())</code></pre>
+      <p>
+        💡 <code>.encode()</code> แปลง string → bytes เพราะ Serial ส่งได้แค่
+        bytes<br />
+        💡 <code>\n</code> = ขึ้นบรรทัดใหม่ บอก Arduino ว่า "ข้อมูลจบแล้ว"
+      </p>
+    </div>
+
+    <!-- Slide 8 -->
+    <div class="slide">
+      <p class="section-label">บทที่ 3 — วาด UI</p>
+      <h1>🎨 ฟังก์ชัน draw_text() + draw_progress_bar() (บรรทัด 55-70)</h1>
+      <pre><code><span class="line-num">55</span> <span class="keyword">def</span> draw_text(frame, text, y, size=<span class="number">1.2</span>, color=(<span class="number">255,255,255</span>), thickness=<span class="number">3</span>):
+<span class="line-num">57</span>     h, w, _ = frame.shape
+<span class="line-num">58</span>     text_size = cv2.getTextSize(text, ...)[<span class="number">0</span>]
+<span class="line-num">59</span>     x = (w - text_size[<span class="number">0</span>]) // <span class="number">2</span>     <span class="comment"># จัดกึ่งกลาง</span>
+<span class="line-num">60</span>     cv2.putText(frame, text, (x, y), ...)</code></pre>
+      <div class="diagram">
+        ไม่จัดกลาง: จัดกลาง: ┌──────────────┐ ┌──────────────┐ │Hello │ │ Hello
+        │ └──────────────┘ └──────────────┘ สูตร: x = (ความกว้างจอ -
+        ความกว้างข้อความ) / 2
+      </div>
+      <pre><code><span class="line-num">62</span> <span class="keyword">def</span> draw_progress_bar(frame, progress, y, color):
+<span class="line-num">67</span>     filled = <span class="keyword">int</span>(bar_w * progress)
+<span class="line-num">68</span>     cv2.rectangle(frame, ..., (<span class="number">60,60,60</span>), <span class="number">-1</span>)  <span class="comment"># พื้นหลังเทา</span>
+<span class="line-num">69</span>     cv2.rectangle(frame, ..., color, <span class="number">-1</span>)       <span class="comment"># ส่วนที่เติมแล้ว</span></code></pre>
+      <div class="diagram">
+        progress=0.0 [ ] 0% progress=0.3 [██████ ] 30% progress=0.7
+        [██████████████ ] 70% progress=1.0 [████████████████████] 100%
+      </div>
+    </div>
+
+    <!-- Slide 9 -->
+    <div class="slide">
+      <p class="section-label">บทที่ 4 — Exercise Program</p>
+      <h1>📋 สร้างรายการท่า (บรรทัด 74-82)</h1>
+      <pre><code><span class="line-num">75</span> exercises = []
+<span class="line-num">76</span> <span class="keyword">for</span> i <span class="keyword">in</span> <span class="keyword">range</span>(TOTAL_ROUNDS):
+<span class="line-num">77</span>     exercises.append({<span class="string">"action"</span>: <span class="string">"OPEN"</span>,  <span class="string">"text"</span>: <span class="string">"OPEN your hand"</span>,  <span class="string">"hold"</span>: HOLD_TIME})
+<span class="line-num">78</span>     exercises.append({<span class="string">"action"</span>: <span class="string">"CLOSE"</span>, <span class="string">"text"</span>: <span class="string">"CLOSE your fist"</span>, <span class="string">"hold"</span>: HOLD_TIME})</code></pre>
+      <p>ผลลัพธ์ (5 รอบ = 10 ท่า):</p>
+      <table>
+        <tr>
+          <th>#</th>
+          <th>ท่า</th>
+          <th>รอบ</th>
+        </tr>
+        <tr>
+          <td>0</td>
+          <td><span class="badge g">OPEN</span></td>
+          <td>1</td>
+        </tr>
+        <tr>
+          <td>1</td>
+          <td><span class="badge y">CLOSE</span></td>
+          <td>1</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><span class="badge g">OPEN</span></td>
+          <td>2</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><span class="badge y">CLOSE</span></td>
+          <td>2</td>
+        </tr>
+        <tr>
+          <td colspan="3">... วนจนครบ 10 ท่า</td>
+        </tr>
+      </table>
+      <pre><code><span class="line-num">80</span> current_step = <span class="number">0</span>            <span class="comment"># ท่าปัจจุบัน (0-9)</span>
+<span class="line-num">81</span> step_start_time = <span class="keyword">None</span>      <span class="comment"># เวลาเริ่มค้างท่า</span>
+<span class="line-num">82</span> state = <span class="string">"WAITING"</span>           <span class="comment"># สถานะปัจจุบัน</span></code></pre>
+    </div>
+
+    <!-- Slide 10 -->
+    <div class="slide">
+      <p class="section-label">บทที่ 5 — State Machine</p>
+      <h1>🔄 State Machine คืออะไร?</h1>
+      <p>คือวิธีจัดการสถานะของโปรแกรม เหมือน<b>สัญญาณไฟจราจร</b></p>
+      <div class="diagram">
+        ไฟจราจร: 🔴 แดง ──(หมดเวลา)──→ 🟢 เขียว ──(หมดเวลา)──→ 🟡 เหลือง ──→ 🔴
+        โปรแกรมเรา: ┌──────────────┐ ┌──────────────┐ │ WAITING │ ──ทำท่าถูก──→
+        │ HOLDING │ │ (รอทำท่า) │ │ (ค้างท่า) │ │ │ ←──ท่าผิด!─── │ │ │ จอ:
+        "Please │ │ จอ: 5..4..3 │ │ OPEN hand" │ │ + progress │ └──────────────┘
+        └──────┬───────┘ │ ครบเวลา! ▼ ไปท่าถัดไป current_step++
+      </div>
+    </div>
+
+    <!-- Slide 11 -->
+    <div class="slide">
+      <p class="section-label">บทที่ 5 — State Machine โค้ด</p>
+      <h1>🔄 โค้ด State Machine (บรรทัด 133-163)</h1>
+      <pre><code><span class="comment">// ตรวจว่าทำท่าถูกไหม (บรรทัด 134-137)</span>
+<span class="line-num">134</span> <span class="keyword">if</span> ex[<span class="string">"action"</span>] == <span class="string">"OPEN"</span>:
+<span class="line-num">135</span>     correct = hand_detected <span class="keyword">and</span> hand_is_open  <span class="comment"># MediaPipe เห็นมือแบ</span>
+<span class="line-num">136</span> <span class="keyword">else</span>:
+<span class="line-num">137</span>     correct = fsr_value > <span class="number">100</span>                 <span class="comment"># FSR ตรวจแรงกด</span></code></pre>
+      <div class="grid">
+        <div class="box green">
+          <h3>WAITING → HOLDING (บรรทัด 141-149)</h3>
+          <pre><code><span class="line-num">143</span> <span class="keyword">if</span> correct:
+<span class="line-num">144</span>   state = <span class="string">"HOLDING"</span>
+<span class="line-num">145</span>   step_start_time = time.time()
+<span class="line-num">147</span>   send_command(<span class="string">"INFLATE,200"</span>)</code></pre>
+          <p>
+            <code>time.time()</code> = เวลาปัจจุบัน (วินาที)<br />จำไว้เพื่อคำนวณว่าค้างท่ามานานเท่าไร
+          </p>
+        </div>
+        <div class="box orange">
+          <h3>HOLDING → จบ/รีเซ็ต (บรรทัด 151-163)</h3>
+          <pre><code><span class="line-num">152</span> elapsed = time.time() - step_start_time
+<span class="line-num">153</span> <span class="keyword">if not</span> correct:
+<span class="line-num">155</span>   state = <span class="string">"WAITING"</span> <span class="comment"># เริ่มใหม่!</span>
+<span class="line-num">158</span> <span class="keyword">elif</span> elapsed >= ex[<span class="string">"hold"</span>]:
+<span class="line-num">160</span>   current_step += <span class="number">1</span> <span class="comment"># ไปท่าถัดไป</span></code></pre>
+          <p>ถ้าท่าผิดระหว่างค้าง → นับใหม่!<br />ถ้าครบเวลา → ไปท่าต่อไป</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 12 -->
+    <div class="slide">
+      <p class="section-label">บทที่ 5 — ตัวอย่างจริง</p>
+      <h1>📖 ตัวอย่างการทำงานจริง (ทีละขั้น)</h1>
+      <div class="diagram">
+        โปรแกรมบอก: "OPEN your hand" state = WAITING │ │ ผู้ใช้ยังกำมืออยู่ →
+        correct = False │ จอ: "Please OPEN your hand" (แดง) │ │ ผู้ใช้แบมือ! →
+        MediaPipe เจอ → correct = True │ state → HOLDING, จับเวลา, ส่ง
+        "INFLATE,200" │ ├── วินาทีที่ 1 → elapsed=1.0 → จอ: "5" + bar 20% ├──
+        วินาทีที่ 2 → elapsed=2.0 → จอ: "4" + bar 40% ├── วินาทีที่ 3 →
+        elapsed=3.0 → จอ: "3" + bar 60% ├── วินาทีที่ 4 → elapsed=4.0 → จอ: "2"
+        + bar 80% ├── วินาทีที่ 5 → elapsed=5.0 → จอ: "1" + bar 100% │ └── ครบ!
+        current_step++ → ท่าถัดไป "CLOSE your fist" ⚠️ ถ้าระหว่างค้าง
+        ผู้ใช้กำมือ? → correct = False → state กลับ WAITING → เริ่มใหม่!
+      </div>
+    </div>
+
+    <!-- Slide 13 -->
+    <div class="slide">
+      <p class="section-label">บทที่ 6 — Main Loop</p>
+      <h1>🔁 Main Loop (บรรทัด 86-97)</h1>
+      <pre><code><span class="line-num">86</span> cap = cv2.VideoCapture(<span class="number">0</span>)         <span class="comment"># เปิดกล้อง</span>
+<span class="line-num">88</span> <span class="keyword">with</span> mp_hands.Hands(...) <span class="keyword">as</span> hands:
+<span class="line-num">89</span>     <span class="keyword">while</span> cap.isOpened():           <span class="comment"># วนลูปตลอด (~30 ครั้ง/วิ)</span>
+<span class="line-num">90</span>         ok, frame = cap.read()      <span class="comment"># ① อ่านเฟรม</span>
+<span class="line-num">94</span>         frame = cv2.flip(frame, <span class="number">1</span>)  <span class="comment"># ② พลิกเป็นกระจก</span>
+<span class="line-num">96</span>         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)  <span class="comment"># ③ แปลงสี</span>
+<span class="line-num">97</span>         results = hands.process(rgb) <span class="comment"># ④ ส่งให้ MediaPipe</span></code></pre>
+      <div class="box purple">
+        <h3>ทำไมต้อง flip? (บรรทัด 94)</h3>
+        <div class="diagram">
+          ไม่ flip: flip แล้ว: ยกมือซ้าย ยกมือซ้าย → จอแสดงด้านขวา ❌ →
+          จอแสดงด้านซ้าย ✅ (สับสน!) (เหมือนส่องกระจก)
+        </div>
+      </div>
+      <div class="box blue">
+        <h3>ทำไมต้องแปลงสี BGR→RGB? (บรรทัด 96)</h3>
+        <p>
+          OpenCV ใช้ <b>BGR</b> (น้ำเงิน-เขียว-แดง) แต่ MediaPipe ใช้
+          <b>RGB</b> (แดง-เขียว-น้ำเงิน)<br />ถ้าไม่แปลง AI จะเห็นสีผิด →
+          ตรวจจับผิดพลาด
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 14 -->
+    <div class="slide">
+      <p class="section-label">บทที่ 7 — UI Display</p>
+      <h1>📺 แสดงผลบนจอ (บรรทัด 165-212)</h1>
+      <div class="grid">
+        <div class="box green">
+          <h3>ตอนรอทำท่า (WAITING)</h3>
+          <div class="diagram">
+            ┌──────────────────────┐ │ Round 1 / 5 │ │ OPEN your hand │ ←
+            สีเขียว │ │ │ Please OPEN your hand│ ← สีแดง │ >> ( ) << │ │ │ │
+            Next: CLOSE fist │ └──────────────────────┘
+          </div>
+        </div>
+        <div class="box orange">
+          <h3>ตอนค้างท่า (HOLDING)</h3>
+          <div class="diagram">
+            ┌──────────────────────┐ │ Round 1 / 5 │ │ OPEN your hand │ ←
+            สีเขียว │ │ │ 3 │ ← countdown ตัวใหญ่ │ Hold steady! │ │
+            [████████░░░░] │ ← progress bar │ │ │ Next: CLOSE fist │
+            └──────────────────────┘
+          </div>
+        </div>
+      </div>
+      <pre><code><span class="comment">// Countdown (บรรทัด 197-201)</span>
+<span class="line-num">197</span> remaining = max(<span class="number">0</span>, ex[<span class="string">"hold"</span>] - elapsed)
+<span class="line-num">201</span> draw_text(frame, <span class="keyword">f</span><span class="string">"{int(remaining) + 1}"</span>, ...)
+<span class="comment">// +1 เพราะ: remaining=4.9 → int=4 → +1 = "5"  (แสดงวินาทีที่กำลังนับ)</span></code></pre>
+    </div>
+
+    <!-- Slide 15 -->
+    <div class="slide">
+      <p class="section-label">บทที่ 8 — Hardware</p>
+      <h1>🔧 อุปกรณ์ Hardware</h1>
+      <div class="grid">
+        <div class="box blue">
+          <h3>L298N (ขับปั๊มลม)</h3>
+          <p>ควบคุม<b>ความเร็วปั๊มลม</b>ด้วย PWM</p>
+          <div class="diagram">
+            analogWrite(ENA, 255) → เร็วสุด analogWrite(ENA, 128) → ครึ่งหนึ่ง
+            analogWrite(ENA, 0) → หยุด
+          </div>
+          <p>เหมือน<b>พัดลมปรับแรง</b> ไม่ใช่แค่เปิด/ปิด</p>
+        </div>
+        <div class="box orange">
+          <h3>Relay (ควบคุมวาล์ว)</h3>
+          <p><b>สวิตช์ไฟฟ้า</b>ที่ Arduino สั่งเปิด/ปิดได้</p>
+          <div class="diagram">
+            RELAY HIGH → วาล์วเปิด → ลมเข้า RELAY LOW → วาล์วปิด → ลมออก
+          </div>
+          <p>เหมือน<b>ก๊อกน้ำ</b>ที่เปิด/ปิดทางไหลของลม</p>
+        </div>
+      </div>
+      <h2>การทำงานรวม:</h2>
+      <table>
+        <tr>
+          <th>คำสั่ง</th>
+          <th>Relay</th>
+          <th>ปั๊ม</th>
+          <th>ผลลัพธ์</th>
+        </tr>
+        <tr>
+          <td><code>INFLATE,200</code></td>
+          <td>HIGH (เปิด)</td>
+          <td>เร็ว 200</td>
+          <td>🎈 ถุงลมพอง</td>
+        </tr>
+        <tr>
+          <td><code>DEFLATE,0</code></td>
+          <td>LOW (ปิด)</td>
+          <td>หยุด</td>
+          <td>💨 ลมออก</td>
+        </tr>
+        <tr>
+          <td><code>STOP,0</code></td>
+          <td>LOW (ปิด)</td>
+          <td>หยุด</td>
+          <td>⏸️ ทุกอย่างหยุด</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Slide 16 -->
+    <div class="slide">
+      <p class="section-label">บทที่ 8 — การต่อวงจร</p>
+      <h1>🔌 แผนผังการต่อวงจร</h1>
+      <div class="diagram">
+        Arduino L298N ปั๊มลม ┌──────┐ ┌───────────────────┐ ┌──────────┐ │ D9
+        ├──PWM──→│ ENA (ความเร็ว) ├───→│ ปั๊ม 1 │ │ D7 ├───────→│ IN1 │
+        └──────────┘ │ D6 ├───────→│ IN2 │ ┌──────────┐ │ D10 ├──PWM──→│ ENB
+        (ความเร็ว) ├───→│ ปั๊ม 2 │ │ D5 ├───────→│ IN3 │ └──────────┘ │ D4
+        ├───────→│ IN4 │ └──┬───┘ └───────────────────┘ │ │ Relay วาล์ว
+        (Solenoid) │ ┌───────────┐ ┌──────────────┐ │ D8 ──────│ IN │──────│
+        เปิด/ปิดลม │ │ └───────────┘ └──────────────┘ │ │ FSR × 5
+        (ติดใต้นิ้วถุงมือ) │ ┌───────────┐ │ A0-A4 ←───│ แรงกด │ │ └───────────┘
+      </div>
+    </div>
+
+    <!-- Slide 17 -->
+    <div class="slide">
+      <p class="section-label">บทที่ 9 — ปิดโปรแกรม</p>
+      <h1>🛑 ปิดโปรแกรม (บรรทัด 218-225)</h1>
+      <pre><code><span class="line-num">220</span> send_command(<span class="string">"STOP,0"</span>)        <span class="comment"># ① สั่งหยุดทุกอย่างก่อน!</span>
+<span class="line-num">221</span> <span class="keyword">if</span> ser:
+<span class="line-num">222</span>     ser.close()               <span class="comment"># ② ปิด Serial</span>
+<span class="line-num">223</span> cap.release()                <span class="comment"># ③ ปิดกล้อง</span>
+<span class="line-num">224</span> cv2.destroyAllWindows()      <span class="comment"># ④ ปิดหน้าต่าง</span></code></pre>
+      <div class="box red">
+        <h3>⚠️ ทำไมบรรทัด 220 สำคัญมาก?</h3>
+        <p>ต้องสั่ง <code>STOP</code> <b>ก่อนปิดโปรแกรม</b>!</p>
+        <p>
+          ถ้าไม่สั่ง → Arduino จำคำสั่งสุดท้าย (เช่น INFLATE) →
+          <b>ปั๊มทำงานต่อไม่หยุด!</b>
+        </p>
+      </div>
+      <h2 style="margin-top: 30px">🎉 สรุปทั้งหมด</h2>
+      <div class="diagram">
+        เปิดกล้อง + Serial + MediaPipe │ ┌────┴──── Loop ทุกเฟรม (~30 ครั้ง/วิ)
+        ──────┐ │ อ่านกล้อง → MediaPipe ตรวจมือ → อ่าน FSR │ │ → ตรวจท่า → State
+        Machine → สั่ง Arduino │ │ → วาด UI (คำแนะนำ + countdown + bar) │
+        └─────────────────────────────────────────────┘ │ สั่ง STOP → ปิด Serial
+        → ปิดกล้อง → จบ
+      </div>
+    </div>
+
+    <!-- Slide 18 -->
+    <div class="slide">
+      <p class="section-label">สรุป</p>
+      <h1>✅ สรุปสิ่งที่เรียนรู้</h1>
+      <div class="grid">
+        <div class="box green">
+          <h3>📸 OpenCV</h3>
+          <p>อ่านกล้อง วาดภาพ แสดงผล</p>
+        </div>
+        <div class="box blue">
+          <h3>🤖 MediaPipe</h3>
+          <p>AI ตรวจจับมือ 21 จุด</p>
+        </div>
+        <div class="box orange">
+          <h3>📡 Serial</h3>
+          <p>Python ↔ Arduino สื่อสารผ่าน USB</p>
+        </div>
+        <div class="box purple">
+          <h3>🔄 State Machine</h3>
+          <p>จัดการสถานะ WAITING / HOLDING</p>
+        </div>
+      </div>
+      <div class="box" style="margin-top: 20px">
+        <h3>🖐️ ทำไมต้องใช้ทั้ง MediaPipe + FSR?</h3>
+        <table>
+          <tr>
+            <th></th>
+            <th>MediaPipe</th>
+            <th>FSR</th>
+          </tr>
+          <tr>
+            <td>✋ แบมือ+ถุงมือ</td>
+            <td>✅ เห็น</td>
+            <td>❌ ไม่กด</td>
+          </tr>
+          <tr>
+            <td>✊ กำมือ+ถุงมือ</td>
+            <td>❌ ไม่เห็น</td>
+            <td>✅ กดอยู่</td>
+          </tr>
+        </table>
+        <p>→ จุดอ่อนของอันหนึ่ง = จุดแข็งของอีกอัน → ใช้เสริมกัน!</p>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav">
+      <button id="prev" onclick="changeSlide(-1)">← ก่อนหน้า</button>
+      <button id="next" onclick="changeSlide(1)">ถัดไป →</button>
+    </div>
+    <div class="counter" id="counter"></div>
+
+    <script>
+      let current = 0;
+      const slides = document.querySelectorAll(".slide");
+      const counter = document.getElementById("counter");
+
+      function showSlide(n) {
+        slides.forEach((s) => s.classList.remove("active"));
+        current = Math.max(0, Math.min(n, slides.length - 1));
+        slides[current].classList.add("active");
+        counter.textContent = `${current + 1} / ${slides.length}`;
+      }
+
+      function changeSlide(dir) {
+        showSlide(current + dir);
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === " ") changeSlide(1);
+        if (e.key === "ArrowLeft") changeSlide(-1);
+      });
+
+      showSlide(0);
+    </script>
+  </body>
+</html>
